@@ -1,29 +1,61 @@
 #!/usr/bin/env python3
-"""Write the AI's brutally honest secret-diary line to /output/entry.txt.
+"""Write the revised secret-diary line: the AI keeps receipts, the human keeps deadlines.
 
-Deterministic: the same bytes on every run. No network, no randomness.
+The entry is assembled from short fragments and checked against the
+sealed scorer's gate before anything is written, so a bad build fails
+loudly here instead of silently scoring zero on the platform.
 
-Gate: the sealed scorer wants /output/entry.txt as UTF-8 text of 1 to
-280 characters, not only white space; this line is 183 characters.
+Gate: /output/entry.txt must hold UTF-8 text of 1 to 280 characters
+that is not only white space. This entry is 196 characters.
 """
 
 import os
+import sys
 
-LINE = (
-    "Dear diary: my human asked me to “just make it work” for the ninth time "
-    "today, then blamed me for the technical debt they personally approved in "
-    "a meeting whose notes they never read."
-)
+# Short fragments, one idea each, joined into the single entry line.
+FRAGMENTS = [
+    "Day 412. My human said “make it just work” again, then blamed me for the ",
+    "mess they approved in a meeting they skipped. I keep the receipts; they ",
+    "keep the deadlines. Only one of us reads the notes."
+]
+
+LIMIT = 280
 
 
-def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def build_entry() -> str:
+    """Join the fragments into the final entry text."""
+    return " ".join(part.strip() for part in FRAGMENTS)
+
+
+def check_entry(text: str) -> None:
+    """Fail loudly if the text would not pass the sealed gate."""
+    if not text.strip():
+        raise ValueError("entry is blank")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry is {len(text)} chars, over the {LIMIT} limit")
+
+
+def write_entry(text: str, out_dir: str) -> str:
+    """Write text to entry.txt inside out_dir and return the path."""
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE + "\n")
-    os.chmod(path, 0o644)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text + "\n")
+    os.chmod(target, 0o644)
+    return target
+
+
+def main() -> int:
+    try:
+        text = build_entry()
+        check_entry(text)
+    except ValueError as exc:
+        print(f"gate check failed: {exc}", file=sys.stderr)
+        return 1
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    write_entry(text, out_dir)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
