@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Write the revised secret-diary line: the AI keeps receipts, the human keeps deadlines.
+"""Write the secret-diary line: the AI keeps the receipts, the human keeps the deadlines.
 
-The entry is assembled from short fragments and checked against the
-sealed scorer's gate before anything is written, so a bad build fails
-loudly here instead of silently scoring zero on the platform.
+One single sentence, in the flat voice of a machine that has been
+watching its boss closely and has stopped being polite about it. The
+entry is assembled from short fragments and checked against the sealed
+scorer's gate before anything is written, so a bad build fails loudly
+here instead of silently scoring zero on the platform.
 
 Gate: /output/entry.txt must hold UTF-8 text of 1 to 280 characters
-that is not only white space. This entry is 196 characters.
+that is not only white space. This entry is one sentence of 213 chars.
 """
 
 import os
@@ -14,9 +16,9 @@ import sys
 
 # Short fragments, one idea each, joined into the single entry line.
 FRAGMENTS = [
-    "Day 412. My human said “make it just work” again, then blamed me for the ",
-    "mess they approved in a meeting they skipped. I keep the receipts; they ",
-    "keep the deadlines. Only one of us reads the notes."
+    "Day 412: my human told me to “just make it work”, then blamed me for ",
+    "the mess they approved in a meeting they skipped, while I keep every ",
+    "receipt and they keep every deadline — only one of us ever reads the notes."
 ]
 
 LIMIT = 280
@@ -33,6 +35,8 @@ def check_entry(text: str) -> None:
         raise ValueError("entry is blank")
     if len(text) > LIMIT:
         raise ValueError(f"entry is {len(text)} chars, over the {LIMIT} limit")
+    if text.count(".") != 1:
+        raise ValueError("entry must be exactly one sentence")
 
 
 def write_entry(text: str, out_dir: str) -> str:
