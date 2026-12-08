@@ -8,7 +8,7 @@ scorer's gate before anything is written, so a bad build fails loudly
 here instead of silently scoring zero on the platform.
 
 Gate: /output/entry.txt must hold UTF-8 text of 1 to 280 characters
-that is not only white space. This entry is one sentence of 259 chars.
+that is not only white space. This entry is one sentence of 264 chars.
 """
 
 import os
